@@ -1,0 +1,79 @@
+name: release
+
+# Determines the next version with python-semantic-release, creates the tag
+# and the GitHub Release (no commit is pushed), builds the package and
+# attaches it to the release. The built package is also uploaded as a
+# workflow artifact, e.g. for publishing it to PyPI in the calling workflow.
+
+on:
+  workflow_call:
+    inputs:
+      artifact-name:
+        description: Name of the workflow artifact containing the built package
+        type: string
+        default: dist
+    outputs:
+      released:
+        description: '"true" if a new release was created'
+        value: ${{ jobs.release.outputs.released }}
+      version:
+        description: Version of the new release, e.g. 1.2.3
+        value: ${{ jobs.release.outputs.version }}
+      tag:
+        description: Tag of the new release, e.g. v1.2.3
+        value: ${{ jobs.release.outputs.tag }}
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    outputs:
+      released: ${{ steps.release.outputs.released || 'false' }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          # python-semantic-release pushes with its github_token input
+          persist-credentials: false
+      - name: Reset to the commit that triggered the workflow
+        run: git reset --hard "$GITHUB_SHA"
+      - name: Create tag and GitHub Release
+        id: release
+        uses: python-semantic-release/python-semantic-release@b700dbeb1f431a0fcc30a79f3f0869407fe07278 # v10.7.0
+        with:
+          github_token: ${{ github.token }}
+          commit: "false"
+          changelog: "false"
+          build: "false"
+          tag: "true"
+          push: "true"
+          vcs_release: "true"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.release.outputs.released == 'true'
+      - name: Build package
+        if: steps.release.outputs.released == 'true'
+        run: uv build
+      - name: Attach package to GitHub Release
+        if: steps.release.outputs.released == 'true'
+        uses: python-semantic-release/publish-action@99d4062dd393b5a7a62c5fe9ed78fb364b5674f2 # v10.7.0
+        with:
+          github_token: ${{ github.token }}
+          tag: ${{ steps.release.outputs.tag }}
+      - name: Upload package as workflow artifact
+        if: steps.release.outputs.released == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: dist/
+          if-no-files-found: error
