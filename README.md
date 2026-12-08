@@ -86,7 +86,7 @@ On PyPI, register the calling workflow (`release.yml`) and the environment `pypi
 
 ## Dependency updates
 
-[Renovate](https://docs.renovatebot.com/) keeps dependencies current. It runs weekly in this repository (`renovate.yml`) for all repositories that have a Renovate configuration and on which the private Renovate GitHub App is installed. The app's client ID is the repository variable `RENOVATE_CLIENT_ID`, its private key the secret `RENOVATE_PRIVATE_KEY`.
+[Renovate](https://docs.renovatebot.com/) keeps dependencies current. It runs weekly in this repository (`renovate.yml`) for all repositories that have a Renovate configuration and on which the private Renovate GitHub App is installed. The app's client ID is the variable `RENOVATE_CLIENT_ID` and its private key the secret `RENOVATE_PRIVATE_KEY`, both in the environment `renovate`, which is restricted to `main`.
 
 The shared configuration is the preset `default.json`:
 
