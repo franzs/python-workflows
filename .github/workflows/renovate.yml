@@ -8,6 +8,8 @@ concurrency: renovate
 jobs:
   renovate:
     runs-on: ubuntu-latest
+    # holds the GitHub App credentials, only available on main
+    environment: renovate
     steps:
       - name: Create token of the Renovate GitHub App
         id: token
