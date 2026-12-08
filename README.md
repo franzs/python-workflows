@@ -83,3 +83,29 @@ On PyPI, register the calling workflow (`release.yml`) and the environment `pypi
   ```
 
 - Repository settings: allow merge commits only, with the pull request title as default commit message.
+
+## Dependency updates
+
+[Renovate](https://docs.renovatebot.com/) keeps dependencies current. It runs weekly in this repository (`renovate.yml`) for all repositories that have a Renovate configuration and on which the private Renovate GitHub App is installed. The app's client ID is the repository variable `RENOVATE_CLIENT_ID`, its private key the secret `RENOVATE_PRIVATE_KEY`.
+
+The shared configuration is the preset `default.json`:
+
+- One pull request for updates of GitHub Actions and one for Python dependencies. Major updates and the weekly lock file maintenance get their own pull requests.
+- Only releases that are at least 3 days old are proposed.
+- No dependency dashboard issue.
+
+To enable Renovate for a project, install the GitHub App on its repository and add a `renovate.json`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>franzs/python-workflows"]
+}
+```
+
+To apply the 3 days to indirect dependencies in `uv.lock` as well, add to `pyproject.toml`:
+
+```toml
+[tool.uv]
+exclude-newer = "3 days"
+```
