@@ -1,7 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": "Shared Renovate configuration for Python projects",
-  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "extends": [
+    "config:recommended",
+    ":disableDependencyDashboard",
+    "customManagers:githubActionsVersions"
+  ],
   "minimumReleaseAge": "3 days",
   "lockFileMaintenance": {
     "enabled": true,
