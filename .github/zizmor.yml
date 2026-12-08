@@ -1,0 +1,5 @@
+# Configuration for https://docs.zizmor.sh/
+rules:
+  self-repository:
+    # actionlint doesn't support the "$/" syntax yet
+    disable: true

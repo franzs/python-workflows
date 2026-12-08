@@ -1,14 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>franzs/python-workflows"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "Update the python-semantic-release version of the release workflow",
-      "managerFilePatterns": ["/^\\.github/workflows/release\\.yml$/"],
-      "matchStrings": ["PSR_VERSION: (?<currentValue>\\S+)"],
-      "depNameTemplate": "python-semantic-release",
-      "datasourceTemplate": "pypi"
-    }
-  ]
+  "extends": ["github>franzs/python-workflows"]
 }

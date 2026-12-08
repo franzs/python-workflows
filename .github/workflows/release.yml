@@ -58,6 +58,7 @@ jobs:
           --no-commit --tag --push --vcs-release --skip-build --no-changelog
         env:
           GH_TOKEN: ${{ github.token }}
+          # renovate: datasource=pypi depName=python-semantic-release
           PSR_VERSION: 10.7.0
       - name: Build package
         if: steps.release.outputs.released == 'true'

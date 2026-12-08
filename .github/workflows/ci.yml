@@ -1,0 +1,61 @@
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: zizmor
+        run: uvx "zizmor==$ZIZMOR_VERSION" --format=github .github/workflows
+        env:
+          # renovate: datasource=pypi depName=zizmor
+          ZIZMOR_VERSION: 1.33.1
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: actionlint
+        run: uvx --from "actionlint-py==$ACTIONLINT_VERSION" actionlint
+        env:
+          # renovate: datasource=pypi depName=actionlint-py
+          ACTIONLINT_VERSION: 1.7.12.25
+  renovate-config:
+    name: renovate-config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate Renovate configuration
+        run: >-
+          npx --yes --package "renovate@$RENOVATE_VERSION" --
+          renovate-config-validator --strict default.json renovate.json
+        env:
+          # renovate: datasource=npm depName=renovate
+          RENOVATE_VERSION: 45.15.5
+  # Single required check for branch protection, independent of the jobs above.
+  quality-gate:
+    name: quality-gate
+    if: always()
+    needs: [zizmor, actionlint, renovate-config]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results of all jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

@@ -93,6 +93,13 @@ The shared configuration is the preset `default.json`:
 - One pull request for updates of GitHub Actions and one for Python dependencies. Major updates and the weekly lock file maintenance get their own pull requests.
 - Only releases that are at least 3 days old are proposed.
 - No dependency dashboard issue.
+- Versions in workflow variables ending in `_VERSION` are updated if a comment names their source:
+
+  ```yaml
+  env:
+    # renovate: datasource=pypi depName=python-semantic-release
+    PSR_VERSION: 10.7.0
+  ```
 
 To enable Renovate for a project, install the GitHub App on its repository and add a `renovate.json`:
 
