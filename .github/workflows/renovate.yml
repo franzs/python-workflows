@@ -17,6 +17,9 @@ jobs:
         with:
           client-id: ${{ vars.RENOVATE_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
+          # Token for all repositories the app is installed on, not only this one.
+          # The installation itself is limited to selected repositories.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
           # permissions needed by Renovate, see
           # https://docs.renovatebot.com/modules/platform/github/#running-as-a-github-app
           permission-administration: read
