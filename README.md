@@ -1,6 +1,6 @@
 # Reusable workflows for Python projects
 
-Reusable GitHub Actions workflows to release Python projects with [python-semantic-release](https://python-semantic-release.readthedocs.io/).
+Reusable GitHub Actions workflows to check and release Python projects with [python-semantic-release](https://python-semantic-release.readthedocs.io/).
 
 ## How releases work
 
@@ -66,6 +66,45 @@ jobs:
 ```
 
 On PyPI, register the calling workflow (`release.yml`) and the environment `pypi` as Trusted Publisher.
+
+### `python-ci.yml`
+
+Checks a project managed with [uv](https://docs.astral.sh/uv/): `ruff check`, `ruff format`, `mypy` and `pytest` on several Python versions. ruff, mypy and pytest must be dev dependencies, and `uv.lock` must be up to date.
+
+Inputs:
+
+- `python-versions`: JSON list of the Python versions for the tests, default `["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]`.
+- `mypy`: whether to run mypy, default `true`.
+- `pytest-args`: arguments for pytest, default `--cov` (needs pytest-cov).
+
+Project-specific jobs stay in the calling workflow. A `quality-gate` job waiting for all jobs gives a single required check for branch protection that doesn't change with the Python versions:
+
+```yaml
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  python:
+    uses: franzs/python-workflows/.github/workflows/python-ci.yml@v1
+    permissions:
+      contents: read
+  quality-gate:
+    name: quality-gate
+    if: always()
+    needs: [python]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check results of all jobs
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
+```
 
 ## Project requirements
 

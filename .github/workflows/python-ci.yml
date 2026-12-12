@@ -1,0 +1,65 @@
+name: python-ci
+
+# Checks a uv-managed Python project: ruff, mypy and pytest on several
+# Python versions. Expects uv.lock and the tools as dev dependencies.
+
+on:
+  workflow_call:
+    inputs:
+      python-versions:
+        description: JSON list of the Python versions to run the tests with
+        type: string
+        default: '["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]'
+      mypy:
+        description: Whether to run mypy
+        type: boolean
+        default: true
+      pytest-args:
+        description: Arguments for pytest
+        type: string
+        default: --cov
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: ruff check
+        run: uv run ruff check --output-format=github
+      - name: ruff format
+        run: uv run ruff format --check --diff
+      - name: mypy
+        if: inputs.mypy
+        run: uv run mypy
+  tests:
+    name: tests (${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ${{ fromJSON(inputs.python-versions) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: pytest
+        run: |
+          # word splitting of the arguments is intended
+          # shellcheck disable=SC2086
+          uv run pytest $PYTEST_ARGS
+        env:
+          PYTEST_ARGS: ${{ inputs.pytest-args }}
