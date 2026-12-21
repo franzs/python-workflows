@@ -4,6 +4,7 @@
   "extends": [
     "config:recommended",
     ":disableDependencyDashboard",
+    ":semanticCommits",
     "customManagers:githubActionsVersions"
   ],
   "minimumReleaseAge": "3 days",

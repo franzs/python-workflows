@@ -130,6 +130,7 @@ jobs:
 The shared configuration is the preset `default.json`:
 
 - One pull request for updates of GitHub Actions and one for Python dependencies. Major updates and the weekly lock file maintenance get their own pull requests.
+- Pull request titles and commit messages follow Conventional Commits, e.g. `chore(deps): update dependency ruff to v0.17.7` or `fix(deps): ...` for runtime dependencies, so the `pr-title` check passes.
 - Only releases that are at least 3 days old are proposed.
 - No dependency dashboard issue.
 - Versions in workflow variables ending in `_VERSION` are updated if a comment names their source:
