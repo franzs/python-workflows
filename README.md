@@ -73,7 +73,7 @@ Checks a project managed with [uv](https://docs.astral.sh/uv/): `ruff check`, `r
 
 Inputs:
 
-- `python-versions`: JSON list of the Python versions for the tests, default `["3.11", "3.12", "3.13", "3.14", "3.15", "3.16"]`.
+- `python-versions`: JSON list of the Python versions for the tests, default `["3.11", "3.12", "3.13", "3.14", "3.15"]`. Only released versions: pre-releases often fail because dependencies don't support them yet.
 - `mypy`: whether to run mypy, default `true`.
 - `pytest-args`: arguments for pytest, default `--cov` (needs pytest-cov).
 
