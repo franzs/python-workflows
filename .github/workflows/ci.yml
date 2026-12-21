@@ -43,7 +43,7 @@ jobs:
           renovate-config-validator --strict default.json renovate.json
         env:
           # renovate: datasource=npm depName=renovate
-          RENOVATE_VERSION: 45.15.5
+          RENOVATE_VERSION: 45.41.4
   # Single required check for branch protection, independent of the jobs above.
   quality-gate:
     name: quality-gate
